@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { fetchData } from "../../utils/fetchData";
+import { fetchData } from "../utils/fetchData";
 
 function Home({ selectedCategory = "all" }) {
   const [items, setItems] = useState([]);

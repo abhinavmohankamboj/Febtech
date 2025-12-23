@@ -3,12 +3,12 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import DarkModeToggle from "./components/DarkModeToggle";
-import Home from "./components/Pages/Home";
-import Shorts from "./components/Pages/shorts.jsx"
-import Subscriptions from "./components/Pages/Subscriptions";
-import Downloads from "./components/Pages/Downloads";
-import SearchResults from "./components/Pages/Searchresults";
-import AuthPage from "./components/Pages/AuthPage";
+import Home from "./pages/Home";
+import Shorts from "./pages/shorts";
+import Subscriptions from "./pages/Subscriptions";
+import Downloads from "./pages/Downloads";
+import SearchResults from "./pages/Searchresults";
+import AuthPage from "./pages/AuthPage";
 
 
 function App() {

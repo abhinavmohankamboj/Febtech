@@ -1,14 +1,14 @@
 import React from "react";
 
-function Downloads() {
-  const downloads = [];
+function Shorts() {
+  const shorts = [];
 
   return (
     <div>
-      <h2 className="text-xl font-bold mb-4">Downloads</h2>
+      <h2 className="text-xl font-bold mb-4">Shorts</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {downloads.length === 0 && <div className="text-sm text-gray-600 dark:text-gray-300">No downloads</div>}
-        {downloads.map((item) => (
+        {shorts.length === 0 && <div className="text-sm text-gray-600 dark:text-gray-300">No shorts available</div>}
+        {shorts.map((item) => (
           <div key={item?.id?.videoId || item?.id} className="border rounded overflow-hidden dark:border-gray-700">
             {item?.snippet?.thumbnails?.medium?.url ? (
               <img src={item.snippet.thumbnails.medium.url} alt={item.snippet.title} className="w-full" />
@@ -23,4 +23,4 @@ function Downloads() {
   );
 }
 
-export default Downloads;
+export default Shorts;
