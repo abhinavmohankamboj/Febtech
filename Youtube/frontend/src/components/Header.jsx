@@ -6,6 +6,23 @@ import DarkModeToggle from "./DarkModeToggle";
 const Header = ({ onSearch, darkMode, setDarkMode, selectedCategory, setSelectedCategory }) => {
   const [query, setQuery] = useState("");
   const [user, setUser] = useState(null);
+  const [listening, setListening] = useState(false);
+  const recognitionRef = React.useRef(null);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [notifications, setNotifications] = useState(() => {
+    try {
+      const raw = localStorage.getItem('notifications');
+      return raw ? JSON.parse(raw) : [
+        { id: 1, text: 'Welcome to the YouTube clone!', read: false },
+        { id: 2, text: 'New features: voice search and notifications', read: false }
+      ];
+    } catch (e) {
+      return [
+        { id: 1, text: 'Welcome to the YouTube clone!', read: false },
+        { id: 2, text: 'New features: voice search and notifications', read: false }
+      ];
+    }
+  });
 
   useEffect(() => {
     try {
@@ -37,6 +54,53 @@ const Header = ({ onSearch, darkMode, setDarkMode, selectedCategory, setSelected
     if (query.trim() !== "" && onSearch) onSearch(query);
   };
 
+  const toggleListening = () => {
+    if (listening) {
+      try { recognitionRef.current && recognitionRef.current.stop(); } catch (e) {}
+      setListening(false);
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert('Speech recognition not supported in this browser. Use Chrome or Edge on desktop for best support.');
+      return;
+    }
+
+    const rec = new SpeechRecognition();
+    rec.lang = 'en-US';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = () => setListening(true);
+    rec.onend = () => setListening(false);
+    rec.onerror = (e) => { console.error('Speech recognition error', e); setListening(false); };
+    rec.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      setQuery(transcript);
+      if (onSearch) onSearch(transcript);
+    };
+
+    recognitionRef.current = rec;
+    try { rec.start(); } catch (e) { console.warn('Could not start speech recognition', e); }
+  };
+
+  const toggleNotifications = () => {
+    setShowNotifications((s) => !s);
+  };
+
+  const markRead = (id) => {
+    const updated = notifications.map(n => n.id === id ? { ...n, read: true } : n);
+    setNotifications(updated);
+    try { localStorage.setItem('notifications', JSON.stringify(updated)); } catch (e) {}
+  };
+
+  const clearNotifications = () => {
+    const updated = [];
+    setNotifications(updated);
+    try { localStorage.setItem('notifications', JSON.stringify(updated)); } catch (e) {}
+  };
+
   return (
     <>
       <header className="flex items-center justify-between p-3 bg-white dark:bg-gray-900 shadow sticky top-0 z-50">
@@ -66,9 +130,12 @@ const Header = ({ onSearch, darkMode, setDarkMode, selectedCategory, setSelected
 
           <button
             type="button"
-            className="p-2 ml-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+            onClick={toggleListening}
+            className={`p-2 ml-2 rounded-full transition ${listening ? 'bg-red-100 dark:bg-red-700' : 'hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+            aria-pressed={listening}
+            title={listening ? 'Stop listening' : 'Start voice search'}
           >
-            <FaMicrophone className="text-xl text-gray-600 dark:text-gray-300" />
+            <FaMicrophone className={`text-xl ${listening ? 'text-red-600 dark:text-red-300' : 'text-gray-600 dark:text-gray-300'}`} />
           </button>
         </form>
 
@@ -82,7 +149,34 @@ const Header = ({ onSearch, darkMode, setDarkMode, selectedCategory, setSelected
             <FaPlus className="text-sm" />
             <span className="text-sm font-medium">Create</span>
           </button>
-          <FaBell className="text-2xl text-black dark:text-white cursor-pointer" />
+          <div className="relative">
+            <button onClick={toggleNotifications} className="relative">
+              <FaBell className="text-2xl text-black dark:text-white cursor-pointer" />
+              {notifications.some(n => !n.read) && (
+                <span className="absolute -top-1 -right-1 bg-red-600 text-white rounded-full w-4 h-4 text-xs flex items-center justify-center">{notifications.filter(n=>!n.read).length}</span>
+              )}
+            </button>
+
+            {showNotifications && (
+              <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded shadow-lg z-50 p-2">
+                <div className="flex items-center justify-between mb-2">
+                  <strong>Notifications</strong>
+                  <button onClick={clearNotifications} className="text-sm text-gray-500 hover:underline">Clear</button>
+                </div>
+                <div className="space-y-2 max-h-60 overflow-auto">
+                  {notifications.length === 0 && <div className="text-sm text-gray-600">No notifications</div>}
+                  {notifications.map(n => (
+                    <div key={n.id} className={`p-2 rounded ${n.read ? 'bg-gray-50 dark:bg-gray-900' : 'bg-gray-100 dark:bg-gray-700'}`}>
+                      <div className="flex items-start justify-between">
+                        <div className="text-sm">{n.text}</div>
+                        {!n.read && <button onClick={() => markRead(n.id)} className="text-xs text-blue-600 ml-2">Mark read</button>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
 
         
 

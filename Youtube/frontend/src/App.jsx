@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useNavigate } from "react-router-dom";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import DarkModeToggle from "./components/DarkModeToggle";
@@ -32,8 +32,17 @@ function App() {
     }
   }, [darkMode]);
 
-  return (
-    <Router>
+  // AppContent is nested so we can use hooks like useNavigate inside Router
+  function AppContent() {
+    const navigate = useNavigate();
+
+    const handleSearch = (q) => {
+      if (!q || !q.trim()) return;
+      const encoded = encodeURIComponent(q.trim());
+      navigate(`/search/${encoded}`);
+    };
+
+    return (
       <div
         className={
           darkMode
@@ -43,13 +52,12 @@ function App() {
       >
         {/* Header Section */}
         <Header
+          onSearch={handleSearch}
           darkMode={darkMode}
           setDarkMode={setDarkMode}
           selectedCategory={selectedCategory}
           setSelectedCategory={setSelectedCategory}
         />
-
-      
 
         {/* Main Layout */}
         <div className="flex">
@@ -59,16 +67,22 @@ function App() {
           {/* Page Content */}
           <div className="flex-1 p-4">
             <Routes>
-              <Route path="/" element={<Home selectedCategory={selectedCategory}/>} />
+              <Route path="/" element={<Home selectedCategory={selectedCategory} />} />
               <Route path="/shorts" element={<Shorts />} />
               <Route path="/subscriptions" element={<Subscriptions />} />
               <Route path="/downloads" element={<Downloads />} />
               <Route path="/search/:query" element={<SearchResults />} />
-              <Route path="/login" element={<AuthPage/>} />
+              <Route path="/login" element={<AuthPage />} />
             </Routes>
           </div>
         </div>
       </div>
+    );
+  }
+
+  return (
+    <Router>
+      <AppContent />
     </Router>
   );
 }
